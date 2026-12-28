@@ -322,3 +322,27 @@ form .btn{width:100%;margin-top:24px}
  .reveal{transition:opacity .75s ease-out,transform .82s cubic-bezier(.16,.65,.2,1)}
  .waiting{opacity:0;transform:translateY(32px)}
 }
+
+/* Direct institutional chat and the existing email inquiry form */
+.header-mail{display:inline-grid;place-items:center;color:#dce6f6;width:34px;height:40px;margin-inline:-10px}
+.head-tools .business-chat{gap:8px}
+.head-tools .business-chat svg{width:18px;height:18px}
+.contact-options{display:flex;align-items:center;flex-wrap:wrap;gap:15px}
+.contact-options .business-chat{color:white;background:var(--blue);gap:10px}
+.contact-options [data-contact]{color:var(--ink);background:#eef3fa}
+.contact-options .email{margin:0 0 0 10px}
+@media(hover:hover){
+ .header-mail:hover{color:var(--accent)}
+ .contact-options .business-chat:hover{background:#0062d7}
+ .contact-options [data-contact]:hover{background:#dce9fb}
+}
+@media(max-width:1160px){.header-mail{margin-inline:-6px}.head-tools{gap:16px}}
+@media(max-width:1040px){.header-mail{display:none}}
+@media(max-width:760px){
+ .head-tools{gap:12px}.head-tools .business-chat{gap:5px;padding:0 11px}
+ .head-tools .business-chat svg{width:15px;height:15px}
+ .contact-options{gap:12px}.contact-options .btn{min-height:48px;font-size:14px;padding-inline:16px;gap:7px}
+ .contact-options .email{width:100%;margin:5px 0 0}
+}
+@media(max-width:410px){.head-tools{gap:8px}.contact-options .btn{width:100%}.contact-options .email{text-align:center}}
+@media(max-width:369px){.head-tools .business-chat svg{display:none}.head-tools .business-chat{padding:0 9px}}
