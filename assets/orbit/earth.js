@@ -5,7 +5,7 @@
   const pen = lines.getContext('2d'), hero = document.querySelector('.hero');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 760px)');
-  const en = document.documentElement.lang === 'en';
+  const en = document.documentElement.lang !== 'zh-CN';
   const pi = Math.PI, rad = pi / 180, clamp = (n, lo, hi) => Math.max(lo, Math.min(hi,n));
   const radius = 0.418;
   const start = [113, 15];
@@ -13,10 +13,11 @@
   let pageOffset = 0, frame = 0, prev = 0, t = 0, drag, scene = 0, dirty = true;
   let pause = reduce.matches;
   const motion = document.querySelector('.motion');
+  const words=JSON.parse(document.body.dataset.words||'[]');
   function setPaused(value) {
     pause = value;
     motion.setAttribute('aria-pressed', String(value));
-    motion.setAttribute('aria-label', en ? (value?'Play animation':'Pause animation') : (value?'播放动画':'暂停动画'));
+    motion.setAttribute('aria-label', words.length ? words[value?3:2] : en ? (value?'Play animation':'Pause animation') : (value?'播放动画':'暂停动画'));
     refresh();
   }
   motion.onclick = () => setPaused(!pause);

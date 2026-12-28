@@ -6,7 +6,8 @@
   const tr = (zh,english) => en ? english : zh;
   const header = $('.header'), toggle = $('.menu-toggle'), links=all('#menu a');
   const hero = $('.hero');
-  const lang = $('.lang'), baseLang = lang.getAttribute('href');
+  const langLinks = all('.locales a').map(l=>[l,l.getAttribute('href')]);
+  const words = JSON.parse(document.body.dataset.words||'[]');
   const select = (selector,i) => all(selector).forEach((b,n) => b.setAttribute('aria-pressed',String(i===n)));
   const panel = (selector,i) => all(selector).forEach((el,n) => el.hidden = n!==i);
   function menu(open=false) {
@@ -19,10 +20,10 @@
   const sections=links.map(l=>$(l.hash));
   function scroll() {
     header.classList.toggle('solid',scrollY>28);
-    let active=0;
+    let active=-1;
     sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.34) active=i});
     links.forEach((a,i)=>{if(active===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
-    lang.href=baseLang+(active?links[active].hash:'');
+    for(const [a,path] of langLinks) a.href=path+(active>=0&&links[active].hash!=='#home'?links[active].hash:'');
   }
   addEventListener('scroll',scroll,{passive:true});scroll();
   function paintSky(){
@@ -73,7 +74,7 @@
   function advance(i) {
     stage=i%4;select('[data-stage]',stage);panel('.demo-content article',stage);
     $('#progress').textContent='0'+(stage+1)+' / 04';
-    $('.advance span').textContent=stage===3?tr('重新演示','Restart'):tr('下一步','Next step');
+    $('.advance span').textContent=stage===3?(words[1]||tr('重新演示','Restart')):(words[0]||tr('下一步','Next step'));
   }
   all('[data-stage]').forEach(b=>b.onclick=()=>advance(+b.dataset.stage));
   $('.advance').onclick=()=>advance(stage+1);
@@ -85,7 +86,7 @@
   const fields=form.elements;
   function editing(value) {
     form.hidden=!value; draft.hidden=value;
-    $('.copy span').textContent=tr('复制正文','Copy text');
+    if($('.copy span'))$('.copy span').textContent=tr('复制正文','Copy text');
   }
   all('[data-contact]').forEach(button=>button.onclick=()=>{
     menu();editing(true);
@@ -112,17 +113,17 @@
     e.preventDefault();
     for(const field of [fields.organization,fields.message]){
       if(!field.value.trim()||field.value===field.dataset.auto){
-        field.setCustomValidity(tr('请补充具体内容','Please add details.'));field.reportValidity();return;
+        field.setCustomValidity(words[4]||tr('请补充具体内容','Please add details.'));field.reportValidity();return;
       }
     }
     const v=new FormData(form);
-    const subject=tr('机构合作','Institutional partnership')+' | '+v.get('direction')+' | '+v.get('organization').trim();
-    body.value=[tr('烛龙医疗团队，您好！','Hello Aether Dragon Medical,'),'',v.get('direction'),v.get('organization').trim(),v.get('email'),'',v.get('message').trim()].join('\n');
+    const subject=(words[5]||tr('机构合作','Institutional partnership'))+' | '+v.get('direction')+' | '+v.get('organization').trim();
+    body.value=[words[6]||tr('烛龙医疗团队，您好！','Hello Aether Dragon Medical,'),'',v.get('direction'),v.get('organization').trim(),v.get('email'),'',v.get('message').trim()].join('\n');
     $('.compose').href='mailto:helpeveryday@foxmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.value);
     editing(false);$('.compose').focus();
   };
   $('.edit').onclick=()=>{editing(true);fields.message.focus()};
-  $('.copy').onclick=async()=>{
+  if($('.copy'))$('.copy').onclick=async()=>{
     try{await navigator.clipboard.writeText(body.value);$('.copy span').textContent=tr('已复制','Copied')}
     catch{body.focus();body.select();$('.copy span').textContent=tr('请手动复制','Copy manually')}
   };
