@@ -231,3 +231,6 @@ html[lang|=zh] .studio .atlas .passage p{text-wrap:balance}
  .studio .has-entered.report .totals:not([hidden]) .metric b{animation:bars .93s cubic-bezier(.17,.75,.25,1) both}
 }
 @keyframes pass-light{to{transform:translateX(125%) skewX(-12deg)}}
+/* A skipped animation frame can leave a projected marker on the last map frame. */
+.atlas:is([data-ghost="yes"],[data-act="2"]) .pins{display:none}
+.atlas[data-act="2"] .drag-zone{pointer-events:none}
