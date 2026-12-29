@@ -228,9 +228,12 @@ void main(){
     ['상하이','싱가포르','두바이','파리','뉴욕'],
     ['Shanghai','Singapur','Dubai','Paris','New York'],
     ['Shanghai','Singapour','Dubaï','Paris','New York'],
-    ['Shanghái','Singapur','Dubái','París','Nueva York']
+    ['Shanghái','Singapur','Dubái','París','Nueva York'],
+    ["شنغهاي","سنغافورة","دبي","باريس","نيويورك"],
+    ["Шанхай","Сингапур","Дубай","Париж","Нью-Йорк"],
+    ["Xangai","Singapura","Dubai","Paris","Nova York"]
   ];
-  const names=cityNames[['zh','en','ja','ko','de','fr','es'].indexOf(document.documentElement.lang.split('-')[0])];
+  const names=cityNames[["zh","en","ja","ko","de","fr","es","ar","ru","pt"].indexOf(document.documentElement.lang.split('-')[0])] || cityNames[1];
   const marketLinks=[...document.querySelectorAll('[data-market]')];
   const pinContainer=document.createElement('div');pinContainer.className='pins';
   document.querySelector('.drag-zone').after(pinContainer);

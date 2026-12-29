@@ -10,6 +10,14 @@
  document.querySelectorAll('.worklist input').forEach(field=>field.checked=false);
  const videos=[...document.querySelectorAll('.screening video')];
  videos.forEach(v=>v.addEventListener('play',()=>videos.forEach(o=>{if(v!==o)o.pause()})));
+ if(one('.abstract')){
+  const syncTopic=()=>{
+   const anchor=/^#note-(?:10|[1-9])$/.test(location.hash)?location.hash:'';
+   document.querySelectorAll('.locales a').forEach(a=>a.hash=anchor);
+  };
+  syncTopic();
+  addEventListener('hashchange',syncTopic);
+ }
  const bar=one('.search');if(!bar)return;
  const input=bar.querySelector('input'),select=bar.querySelector('select'),clear=bar.querySelector('button'),empty=bar.querySelector('.empty'),results=bar.querySelector('.matches'),count=bar.querySelector('output'),library=one('.listing');
  const code=document.documentElement.lang.split('-')[0];
@@ -25,7 +33,7 @@
    try{
     const r=await fetch('/assets/field/find-'+code+'.json?v=5');if(!r.ok)throw Error('offline');
     rows=await r.json();loading=false;return update()
-   }catch{loading=false;count.textContent=({zh:'索引未加载，可直接浏览下方机构。',en:'Browse the institutions below.',ja:'下の一覧から選択してください。',ko:'아래 기관 목록을 이용하세요.',de:'Bitte unten auswählen.',es:'Consulte la lista inferior.',fr:'Parcourez la liste ci-dessous.'})[code];return}
+   }catch{loading=false;count.textContent=({ar:"تصفح المؤسسات أدناه.",ru:"Учреждения перечислены ниже.",pt:"Veja as instituições abaixo.",zh:'索引未加载，可直接浏览下方机构。',en:'Browse the institutions below.',ja:'下の一覧から選択してください。',ko:'아래 기관 목록을 이용하세요.',de:'Bitte unten auswählen.',es:'Consulte la lista inferior.',fr:'Parcourez la liste ci-dessous.'})[code];return}
   }
   const found=rows.filter(([d,g,a,b])=>(filter===''||Number(filter)===d)&&term.split(/\s+/).every(q=>fold([g,a,b].join(' ')).includes(q)));
   const box=document.createDocumentFragment();
@@ -93,7 +101,7 @@
   const fields=form.elements;
   function editing(value) {
     form.hidden=!value; draft.hidden=value;
-    if($('.copy span'))$('.copy span').textContent=tr('复制正文','Copy text');
+    if($('.copy span'))$('.copy span').textContent=words[7]||tr('复制正文','Copy text');
   }
   all('[data-contact]').forEach(button=>button.onclick=()=>{
     menu();editing(true);
@@ -102,7 +110,7 @@
     m.setCustomValidity("");
     if(!m.value||m.value===m.dataset.auto) {
       const region=button.dataset.region;
-      m.dataset.auto=region?tr('目标市场为'+region+'，','Target market is '+region+'. '):'';
+      m.dataset.auto=region?(words[10]?words[10].replace('{region}',region)+' ':tr('目标市场为'+region+'，','Target market is '+region+'. ')):'';
       m.value=m.dataset.auto;
     }
     dialog.showModal();document.documentElement.classList.add('locked');
@@ -131,7 +139,7 @@
   };
   $('.edit').onclick=()=>{editing(true);fields.message.focus()};
   if($('.copy'))$('.copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(body.value);$('.copy span').textContent=tr('已复制','Copied')}
-    catch{body.focus();body.select();$('.copy span').textContent=tr('请手动复制','Copy manually')}
+    try{await navigator.clipboard.writeText(body.value);$('.copy span').textContent=words[8]||tr('已复制','Copied')}
+    catch{body.focus();body.select();$('.copy span').textContent=words[9]||tr('请手动复制','Copy manually')}
   };
 })();
