@@ -88,10 +88,6 @@
   if(!reduce.matches){
     const observer=new IntersectionObserver(list=>{for(const entry of list)if(entry.isIntersecting){entry.target.classList.add('seen');observer.unobserve(entry.target)}},{threshold:.04});
     for(const el of all('.biography,.letter,.shelves,.film-grid article,.questions'))observer.observe(el);
-    const opener=$('.opener'),img=$('.bleed img');
-    let frame=0;
-    function change(){frame=0;if(scrollY>opener.offsetHeight+120||innerWidth<800)return;img.style.transform='scale('+(1+Math.max(0,scrollY)*.0001)+') translateY('+Math.max(0,scrollY)*.085+'px)'}
-    window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(change)},{passive:true});
   }
   const dialog=$('dialog'),form=$('form',dialog),draft=$('.draft'),body=$('textarea',draft);
   const fields=form.elements;

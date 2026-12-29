@@ -2,13 +2,13 @@
 (() => {
   const host = document.querySelector('.earth');
   const surface = host.querySelector('.terrain'), lines = host.querySelector('.routes');
-  const pen = lines.getContext('2d'), hero = document.querySelector('.hero');
+  const pen = lines.getContext('2d'), hero = document.querySelector('.atlas');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 760px)');
   const en = document.documentElement.lang !== 'zh-CN';
   const pi = Math.PI, rad = pi / 180, clamp = (n, lo, hi) => Math.max(lo, Math.min(hi,n));
   const radius = 0.418;
-  const start = [107, -10];
+  const start = [87, 17];
   let [lon,lat] = start, size = 0, ratio = 1, renderSurface, active = true;
   let frame = 0, prev = 0, t = 0, drag, scene = 0, dirty = true;
   let pause = reduce.matches;
@@ -16,8 +16,10 @@
   const words=JSON.parse(document.body.dataset.words||'[]');
   function setPaused(value) {
     pause = value;
+    if(value){vx=vy=0;}
     motion.setAttribute('aria-pressed', String(value));
-    motion.setAttribute('aria-label', words.length ? words[value?3:2] : en ? (value?'Play animation':'Pause animation') : (value?'播放动画':'暂停动画'));
+    motion.setAttribute('aria-label',value?motion.dataset.play:motion.dataset.pause);
+    hero.classList.toggle('paused',value);window.dispatchEvent(new CustomEvent('adm:motion',{detail:value}));
     refresh();
   }
   motion.onclick = () => setPaused(!pause);
@@ -249,13 +251,13 @@ void main(){
     for(const {index,el} of markers){
       const [x,y,z]=v[index],dx=x*r*scale,dy=y*r*scale;
       const u=cx+dx, b=cy+dy;
-      const hide=z<.24||u<29||u>w-30||b<88||b>h-100||
-        (scene===0&&b<h*.495)||empty.some(([a,c])=>Math.abs(a-u)<72&&Math.abs(c-b)<36);
+      const hide=hero.dataset.ghost==='yes'||(scene===1&&index!==0&&index!==2)||z<.25||u<35||u>w-35||b<37||b>h-77||
+        (mobile.matches?b<cy-r*scale*.76:scene===0?u<w*.48:u>w*.49)||empty.some(([a,c])=>Math.abs(a-u)<(mobile.matches?73:106)&&Math.abs(c-b)<35);
       if(hide!==el.hidden)el.hidden=hide;
       if(hide)continue;
       empty.push([u,b]);el.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
       el.classList.toggle('edge',u>w-145);
-      el.classList.toggle('named',index===0||(scene!==0&&!mobile.matches));
+      el.classList.toggle('named',index===0||index===2||(!mobile.matches&&index!==14));
     }
   }
   function routes(){
@@ -263,10 +265,11 @@ void main(){
     pen.setTransform(ratio,0,0,ratio,0,0);
     pen.clearRect(0,0,size,size);pen.translate(size/2,size/2);
     const scale=Math.max(.4,parseFloat(hero.style.getPropertyValue('--scale'))||1);
-    const unit=clamp(r/570,.8,1.32)/Math.pow(scale,.68);
-    const paths=[[0,3],[0,1],[0,2],[0,5],[0,13],[0,15],[6,4],[6,13],[2,3],[10,7],[0,9],[1,13],[0,17],[4,14],[3,4]];
+    const unit=clamp(r/545,.93,1.32)/Math.pow(scale,.65);
+    const paths=[[0,2],[0,1],[0,3],[0,5],[0,13],[0,15],[6,4],[6,13],[2,3],[10,7],[0,9],[1,13],[0,17],[4,14],[3,4]];
     paths.forEach(([i,j],k)=>{
       const a=v[i],b=v[j],main=k<6;
+      if(scene===1&&k>5)return;
       if(Math.max(a[2],b[2])<-.018)return;
       const angle=Math.acos(clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-.999,.999));
       const sin=Math.sin(angle),high=Math.min(.171,angle*.213)*(main?1:.71);
@@ -284,8 +287,8 @@ void main(){
         if(visible){if(prev)pen.lineTo(x,y);else pen.moveTo(x,y);}
         prev=visible;
       }
-      pen.strokeStyle=main?'rgba(255,255,255,.84)':'rgba(255,255,255,.44)';pen.lineWidth=(main?2:1.1)*unit;pen.stroke();
-      pen.strokeStyle=main?'rgba(38,104,185,.69)':'rgba(49,89,138,.42)';pen.lineWidth=(main?.84:.62)*unit;pen.stroke();
+      pen.strokeStyle=main?'rgba(255,255,255,.84)':'rgba(255,255,255,.44)';pen.lineWidth=(main?2.25:1.1)*unit;pen.stroke();
+      pen.strokeStyle=scene===1&&k===0?'#0265ce':main?'rgba(38,104,185,.69)':'rgba(49,89,138,.42)';pen.lineWidth=(scene===1&&k===0?2.8:main?1:.62)*unit;pen.stroke();
       const [x,y,vis]=at(pos);if(!vis)return;
       const [tx,ty]=at(clamp(pos+(scene===2?.084:-.084),0,1));
       const tail=pen.createLinearGradient(tx,ty,x,y);tail.addColorStop(0,'rgba(0,113,227,0)');tail.addColorStop(1,'#0071e3');
@@ -314,20 +317,21 @@ void main(){
   function draw(ms) {
     frame=0;
     if(!active||document.hidden)return;
+    if(hero.dataset.dormant==='yes')return;
     const dt=clamp((ms-prev)*.001,0,.075);
     if(!dirty&&dt<(usingCPU?.055:.032)){refresh();return;}
     prev=ms;
     if(!pause)t+=dt;
-    if(!drag&&!reduce.matches){
+    if(!drag&&!pause&&!reduce.matches){
       offX+=vx*dt;offY=clamp(offY+vy*dt,-42,42);
       vx*=Math.exp(-4.8*dt);vy*=Math.exp(-5.8*dt);
     }
     const canLook=(!drag&&!pause&&!reduce.matches&&!usingCPU);
     glance+=((canLook?pointX:0)-glance)*(1-Math.exp(-4*dt));
     tilt+=((canLook?pointY:0)-tilt)*(1-Math.exp(-4*dt));
-    const baseLon=start[0]-travel*28+pass*50+Math.sin(pass*pi)*36;
-    const baseLat=start[1]+travel*29-pass*8+Math.sin(pass*pi)*9;
-    const targetLon=baseLon+offX+glance+(usingCPU?0:Math.sin(t*.178)*3.6);
+    const baseLon=start[0]+travel*(mobile.matches?25:5)-pass*72+Math.sin(travel*pi)*46;
+    const baseLat=start[1]+travel*1+pass*12+Math.sin(travel*pi)*6;
+    const targetLon=baseLon+offX+glance+(usingCPU?0:Math.sin(t*.155)*(14-12*travel));
     const targetLat=clamp(baseLat+offY+tilt,-71,72);
     const move=!!renderSurface && (Math.abs(targetLon-lon)>.018||Math.abs(targetLat-lat)>.018);
     if(move) {
